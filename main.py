@@ -1,5 +1,8 @@
 from fastapi import FastAPI
 from datetime import datetime
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = FastAPI()
 
@@ -25,9 +28,9 @@ def delete_task(task_id: str):
     return {"message": f"Deleted task: {task_id}"}
 
 
-def main():
-    pass
+# def main():
+#     pass
 
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+#     main()
