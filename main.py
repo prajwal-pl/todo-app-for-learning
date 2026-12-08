@@ -1,7 +1,9 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from datetime import datetime
 from dotenv import load_dotenv
 from schema import TaskCreate, TaskUpdate
+
+from db import engine, get_db_session, SessionLocal
 
 load_dotenv()
 
@@ -9,8 +11,8 @@ app = FastAPI()
 
 
 @app.get("/tasks")
-def get_all_tasks():
-    tasks = []
+async def get_all_tasks(session=Depends(get_db_session)):
+    tasks = await session.execute()
     return {"message": f"All tasks: {tasks}"}
 
 
