@@ -1,18 +1,30 @@
+from typing import Annotated
 from fastapi import Depends, FastAPI
-from datetime import datetime
 from dotenv import load_dotenv
 from schema import TaskCreate, TaskUpdate
-
-from db import engine, get_db_session, SessionLocal
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from models import Task
+from db import get_db_session, create_all_tables, engine
+from contextlib import asynccontextmanager
 
 load_dotenv()
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await create_all_tables()
+    yield
+    await engine.dispose()
+
+
+app = FastAPI(lifespan=lifespan)
 
 
 @app.get("/tasks")
-async def get_all_tasks(session=Depends(get_db_session)):
-    tasks = await session.execute()
+async def get_all_tasks(session: Annotated[AsyncSession, Depends(get_db_session)]):
+    results = await session.execute(select(Task).order_by(Task.created_at.desc()))
+    tasks = [row[0] for row in results.all()]
     return {"message": f"All tasks: {tasks}"}
 
 
