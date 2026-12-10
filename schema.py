@@ -1,17 +1,24 @@
 from pydantic import BaseModel, EmailStr
 from datetime import datetime
+from fastapi_users import schemas
+import uuid
 
 
-class PublicUser(BaseModel):
-    id: str
-    name: str
-    email: EmailStr
+class UserRead(schemas.BaseUser[uuid.UUID]):
+    pass
+
+
+class UserCreate(schemas.BaseUserCreate):
+    pass
+
+
+class UserUpdate(schemas.BaseUserUpdate):
+    pass
 
 
 class TaskCreate(BaseModel):
     name: str
     description: str
-    user_id: str
     due_date: datetime
 
 
