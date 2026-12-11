@@ -7,14 +7,20 @@ from fastapi_users.authentication import (
 )
 from fastapi_users.db import SQLAlchemyUserDatabase
 import os
-from models import get_users_db, User
+from models import User
 from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+from db import get_db_session
 
 SECRET = os.getenv("JWT_SECRET")
 ALGORITHM = os.getenv("ALGORITHM")
 
 if not SECRET or not ALGORITHM:
     raise RuntimeError("JWT_SECRET and ALGORITHM environment variables must be set")
+
+
+async def get_users_db(session: AsyncSession = Depends(get_db_session)):
+    yield SQLAlchemyUserDatabase(session, User)
 
 
 class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):

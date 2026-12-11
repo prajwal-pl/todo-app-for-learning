@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from schema import TaskCreate, TaskUpdate
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from models import Task, User
+from models import Task
 from db import get_db_session, create_all_tables, engine
 from contextlib import asynccontextmanager
 from users import current_active_user, fastapi_users, auth_backend
