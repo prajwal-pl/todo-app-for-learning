@@ -9,5 +9,7 @@ dependencies = [
     "dotenv>=0.9.9",
     "fastapi-users[sqlalchemy]>=15.0.5",
     "fastapi[standard]>=0.165.1",
+    "langchain-openrouter>=0.3.0",
+    "langchain[openrouter]>=1.6.0",
     "sqlalchemy[asyncio]>=2.0.0,<2.1.0",
 ]

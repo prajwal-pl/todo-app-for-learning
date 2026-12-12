@@ -42,3 +42,11 @@ class TaskUpdate(BaseModel):
     name: str | None = Field(default=None, max_length=64)
     description: str | None = Field(default=None, max_length=256)
     completed: bool | None = None
+
+
+class TaskNotFound(Exception):
+    pass
+
+
+class TaskForbidden(Exception):
+    pass

@@ -1,13 +1,21 @@
 from typing import Annotated
 from fastapi import Depends, FastAPI, HTTPException
 from dotenv import load_dotenv
-from schema import TaskCreate, TaskUpdate
+from schema import TaskCreate, TaskUpdate, TaskNotFound, TaskForbidden
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from models import Task, User
 from db import get_db_session, create_all_tables, engine
 from contextlib import asynccontextmanager
 from users import current_active_user, fastapi_users, auth_backend
+from langchain.agents import create_agent
+from services import (
+    create_task,
+    read_tasks,
+    read_single_task,
+    update_task as task_update,
+    delete_task as task_delete,
+)
 
 from schema import UserCreate, UserRead, UserUpdate, TaskRead
 
@@ -58,13 +66,12 @@ async def get_all_tasks(
     user: User = Depends(current_active_user),
 ):
     user_id = user.id
-    if not user_id:
-        raise HTTPException(status_code=404, detail="User not found")
-
-    results = await session.execute(
-        select(Task).where(Task.user_id == user_id).order_by(Task.created_at.desc())
-    )
-    tasks = [row[0] for row in results.all()]
+    try:
+        tasks = await read_tasks(session, user_id)
+    except TaskNotFound as err:
+        raise HTTPException(status_code=404, detail=str(err))
+    except TaskForbidden as err:
+        raise HTTPException(status_code=403, detail=str(err))
     return tasks
 
 
@@ -75,21 +82,17 @@ async def create_new_task(
     user: User = Depends(current_active_user),
 ):
     user_id = user.id
-    if not user_id:
-        raise HTTPException(status_code=404, detail="User not found")
-    new_task = Task(
-        name=task.name,
-        description=task.description,
-        due_date=task.due_date,
-        user_id=user_id,
-    )
-    session.add(new_task)
-    await session.commit()
-    await session.refresh(new_task)
-    return {"message": "Task created successfully", "task": new_task}
+    try:
+        created_task = await create_task(task=task, session=session, user_id=user_id)
+    except TaskNotFound as err:
+        raise HTTPException(status_code=404, detail=str(err))
+    except TaskForbidden as err:
+        raise HTTPException(status_code=403, detail=str(err))
+
+    return {"message": "Task created successfully", "task": created_task}
 
 
-@app.put("/update_task/{task_id}")
+@app.put("/update_task/{task_id}", status_code=200)
 async def update_task(
     task_id: str,
     task: TaskUpdate,
@@ -97,45 +100,29 @@ async def update_task(
     user: User = Depends(current_active_user),
 ):
     user_id = user.id
-    if not user_id:
-        raise HTTPException(status_code=404, detail="User not found")
-    task_to_update = await session.get(Task, task_id)
-    if not task_to_update:
-        raise HTTPException(status_code=404, detail="Task not found")
-    if task_to_update.user_id != user_id:
-        raise HTTPException(
-            status_code=403, detail="Not authorized to update this task"
-        )
-    update_data = task.model_dump(exclude_unset=True)
+    try:
+        updated_task = await task_update(task_id, task, session, user_id)
+    except TaskNotFound as err:
+        raise HTTPException(status_code=404, detail=str(err))
+    except TaskForbidden as err:
+        raise HTTPException(status_code=403, detail=str(err))
 
-    for field, value in update_data.items():
-        if value is None:
-            raise HTTPException(status_code=422, detail=f"{field} cannot be null")
-
-    for key, value in update_data.items():
-        setattr(task_to_update, key, value)
-
-    await session.commit()
-    await session.refresh(task_to_update)
-    return {"message": "Task updated successfully", "task": task_to_update}
+    return {"message": "Task updated successfully", "task": updated_task}
 
 
-@app.get("/task/{task_id}")
+@app.get("/task/{task_id}", status_code=200)
 async def get_task_by_id(
     task_id: str,
     session: Annotated[AsyncSession, Depends(get_db_session)],
     user: User = Depends(current_active_user),
 ):
     user_id = user.id
-    if not user_id:
-        raise HTTPException(status_code=404, detail="User not found")
-    task = await session.get(Task, task_id)
-    if not task:
-        raise HTTPException(status_code=404, detail="Task not found")
-    if task.user_id != user_id:
-        raise HTTPException(
-            status_code=403, detail="Not authorized to access this task"
-        )
+    try:
+        task = await read_single_task(task_id, session, user_id)
+    except TaskNotFound as err:
+        raise HTTPException(status_code=404, detail=str(err))
+    except TaskForbidden as err:
+        raise HTTPException(status_code=403, detail=str(err))
     return {"message": "Task retrieved successfully", "task": task}
 
 
@@ -146,16 +133,11 @@ async def delete_task(
     user: User = Depends(current_active_user),
 ):
     user_id = user.id
-    if not user_id:
-        raise HTTPException(status_code=404, detail="User not found")
-    task_to_delete = await session.get(Task, task_id)
-    if not task_to_delete:
-        raise HTTPException(status_code=404, detail="Task not found")
-    if task_to_delete.user_id != user_id:
-        raise HTTPException(
-            status_code=403, detail="Not authorized to delete this task"
-        )
-    await session.delete(task_to_delete)
-    await session.commit()
+    try:
+        await task_delete(task_id, session, user_id)
+    except TaskNotFound as err:
+        raise HTTPException(status_code=404, detail=str(err))
+    except TaskForbidden as err:
+        raise HTTPException(status_code=403, detail=str(err))
 
     return {"message": f"Task with id: {task_id} has been deleted successfully"}
