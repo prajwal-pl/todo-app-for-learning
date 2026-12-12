@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from datetime import datetime
 from fastapi_users import schemas
 import uuid
@@ -9,16 +9,23 @@ class UserRead(schemas.BaseUser[uuid.UUID]):
 
 
 class UserCreate(schemas.BaseUserCreate):
-    name: str
+    name: str = Field(max_length=32)
 
 
 class UserUpdate(schemas.BaseUserUpdate):
-    name: str | None
+    name: str | None = Field(default=None, max_length=32)
+
+    @field_validator("name")
+    @classmethod
+    def reject_null_name(cls, value):
+        if value is None:
+            raise ValueError("name cannot be null")
+        return value
 
 
 class TaskCreate(BaseModel):
-    name: str
-    description: str
+    name: str = Field(max_length=64)
+    description: str = Field(max_length=256)
     due_date: datetime
 
 
@@ -32,7 +39,6 @@ class TaskRead(BaseModel):
 
 
 class TaskUpdate(BaseModel):
-    id: str
-    name: str | None
-    description: str | None
-    completed: bool | None
+    name: str | None = Field(default=None, max_length=64)
+    description: str | None = Field(default=None, max_length=256)
+    completed: bool | None = None
