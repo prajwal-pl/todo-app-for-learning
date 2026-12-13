@@ -8,6 +8,7 @@ from agent_tools import (
     read_all_tasks_tool,
     AgentContext,
 )
+from langchain_core.messages import AIMessageChunk
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -49,3 +50,19 @@ async def run_agent(user_id):
     )
 
     return response["messages"][-1].content
+
+
+async def stream_agent_response(user_id):
+    async for chunk in agent.astream(
+        {
+            "messages": [
+                {"role": "user", "content": "List all tasks and list them by priority"}
+            ]
+        },
+        config={"configurable": {"thread_id": "session-1"}},
+        context=AgentContext(user_id=user_id),
+        stream_mode="messages",
+    ):
+        message, metadata = chunk
+        if isinstance(message, AIMessageChunk) and message.text:
+            yield {"message": message.text}
