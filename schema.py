@@ -43,6 +43,15 @@ class TaskUpdate(BaseModel):
     description: str | None = Field(default=None, max_length=256)
     completed: bool | None = None
 
+    @field_validator("name", "description", "completed")
+    @classmethod
+    def reject_all_none(cls, value):
+        if value is None:
+            raise ValueError(
+                "At least one of name, description or completed must be provided"
+            )
+        return value
+
 
 class TaskNotFound(Exception):
     pass
