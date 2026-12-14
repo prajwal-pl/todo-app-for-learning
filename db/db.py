@@ -3,7 +3,7 @@ from sqlalchemy import MetaData
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 import os
 from dotenv import load_dotenv
-from models import Base
+from db.models import Base
 
 load_dotenv()
 

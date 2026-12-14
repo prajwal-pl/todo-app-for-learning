@@ -2,7 +2,7 @@ from langchain.tools import tool
 from schema import TaskCreate, TaskUpdate, TaskRead, TaskNotFound, TaskForbidden
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from models import Task
+from db.models import Task
 import uuid
 
 

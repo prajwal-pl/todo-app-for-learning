@@ -7,10 +7,10 @@ from fastapi_users.authentication import (
 )
 from fastapi_users.db import SQLAlchemyUserDatabase
 import os
-from models import User
+from db.models import User
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from db import get_db_session
+from db.db import get_db_session
 
 SECRET = os.getenv("JWT_SECRET")
 ALGORITHM = os.getenv("ALGORITHM")

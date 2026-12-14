@@ -4,7 +4,7 @@ from datetime import datetime, UTC
 from uuid import uuid4
 from fastapi import Depends
 from fastapi_users.db import SQLAlchemyBaseUserTableUUID
-from base import Base
+from db.base import Base
 import uuid
 
 

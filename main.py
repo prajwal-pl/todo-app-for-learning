@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from dotenv import load_dotenv
-from db import create_all_tables, engine
+from db.db import create_all_tables, engine
 from contextlib import asynccontextmanager
 from routers import users, tasks, agents
 

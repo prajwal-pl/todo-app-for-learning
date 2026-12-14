@@ -1,12 +1,12 @@
 from fastapi import APIRouter, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from schema import TaskRead, TaskCreate, TaskUpdate, TaskForbidden, TaskNotFound
-from db import get_db_session
+from db.db import get_db_session
 from fastapi import Depends
 from typing import Annotated
-from models import User
+from db.models import User
 from users import current_active_user
-from services import (
+from utils.services import (
     read_tasks,
     read_single_task,
     delete_task as task_delete,

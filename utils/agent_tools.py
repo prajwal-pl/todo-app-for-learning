@@ -1,10 +1,10 @@
 from langchain.tools import tool, ToolRuntime
 from dataclasses import dataclass
-import services
+import utils.services as services
 from schema import TaskCreate, TaskRead, TaskUpdate
 import uuid
-from db import SessionLocal
-from models import Task
+from db.db import SessionLocal
+from db.models import Task
 
 
 @dataclass

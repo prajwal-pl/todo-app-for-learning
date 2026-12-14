@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from fastapi.sse import EventSourceResponse
-from agent import run_agent, stream_agent_response
-from models import User
+from utils.agent import run_agent, stream_agent_response
+from db.models import User
 from users import current_active_user
 from collections.abc import AsyncIterable
 from typing import Any
